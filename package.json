@@ -1,0 +1,27 @@
+{
+  "name": "hu-tu-tu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kabaddi on one real breath. Your webcam is the umpire: Presage SmartSpectra reads your chant and your chest.",
+  "license": "MIT",
+  "author": "Samarth Kumble",
+  "main": "main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:demo": "node scripts/build.mjs --demo",
+    "start": "node scripts/build.mjs && electron .",
+    "demo": "node scripts/build.mjs --demo && electron .",
+    "test": "node --test test/umpire.test.mjs test/calibrate.test.mjs test/game.test.mjs test/balance.test.mjs",
+    "balance": "node scripts/balance.mjs",
+    "eval": "node scripts/eval.mjs",
+    "build:web": "node scripts/build-web.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "electron": "43.8.1",
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+site/
+.env
+*.log
+exports/
+SETUP-AND-PUSH.bat
