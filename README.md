@@ -4,6 +4,7 @@
 
 **Kabaddi on one real breath. Your webcam is the umpire.**
 
+▶ **[Watch the demo video](https://youtu.be/a6QkXj9SgSI)** (live camera, real signals)  
 ▶ **[Play the browser demo](https://samarthkumble.github.io/hu-tu-tu/)**: 10 seconds, no install (synthetic signals, on-screen buttons). The real game runs on your camera in the desktop app.
 
 ![Hu-Tu-Tu demo mode: a raid, a touch, then the umpire's breath review](docs/demo.gif)
