@@ -81,4 +81,6 @@ Sit with a light in front of you, face **and** chest in view, and keep your body
 - **AI services:** none.
 
 ## License
+
+Fonts: [Teko](https://fonts.google.com/specimen/Teko) and [Hind](https://fonts.google.com/specimen/Hind) by the Indian Type Foundry, bundled in `fonts/` under the SIL Open Font License.
 MIT. The SmartSpectra SDK is © Presage Technologies under its own license.

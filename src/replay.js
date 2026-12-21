@@ -1,6 +1,9 @@
 // Third-umpire replay. After every out, the evidence is replayed slowly,
 // like a cricket DRS review: chest trace on top, chant underneath, a
 // playhead, and a tick when each witness is confirmed.
+import { FONT } from './render.js';
+const F = (w, px) => `${Math.min(700, w)} ${Math.round(px * 1.3)}px ${FONT}`;
+const B = (w, px) => `${w} ${px}px Hind, system-ui, sans-serif`;
 
 export function replayEvidence(umpire) {
   const out = umpire.events.findLast((e) => e.kind === 'out');
@@ -34,12 +37,12 @@ export function playReplay(canvas, ev, { speed = 0.75, onDone } = {}) {
     g.fillStyle = '#070c16'; g.fillRect(0, 0, W, H);
     // header strip, broadcast style
     g.fillStyle = '#5b2be0'; g.fillRect(0, 0, W, 46);
-    g.fillStyle = '#fff'; g.font = '800 20px system-ui'; g.fillText('THIRD UMPIRE  ·  BREATH REVIEW', 20, 30);
-    g.font = '600 13px system-ui'; g.textAlign = 'right'; g.fillText(`${(speed).toFixed(2)}× replay`, W - 20, 30); g.textAlign = 'left';
+    g.fillStyle = '#fff'; g.font = F(600, 22); g.fillText('Third umpire: breath review', 20, 32);
+    g.font = B(500, 13); g.textAlign = 'right'; g.fillText(`${(speed).toFixed(2)}× replay`, W - 20, 30); g.textAlign = 'left';
     // lanes
-    g.fillStyle = '#9fb3cc'; g.font = '700 12px system-ui';
-    g.fillText(ev.mode.chest ? 'CHEST (camera)' : 'CHEST: witness off', 40, chestTop - 8);
-    g.fillText(ev.mode.talk ? 'CHANT (camera)' : 'CHANT: witness off', 40, chantTop - 8);
+    g.fillStyle = '#9fb3cc'; g.font = B(600, 12);
+    g.fillText(ev.mode.chest ? 'Chest, from the camera' : 'Chest witness off', 40, chestTop - 8);
+    g.fillText(ev.mode.talk ? 'Chant, from the camera' : 'Chant witness off', 40, chantTop - 8);
     g.strokeStyle = '#1d2a42'; g.lineWidth = 1;
     g.strokeRect(40, chestTop, W - 80, chestBot - chestTop); g.strokeRect(40, chantTop, W - 80, chantBot - chantTop);
     // chest trace up to playhead
@@ -69,12 +72,12 @@ export function playReplay(canvas, ev, { speed = 0.75, onDone } = {}) {
     checks.forEach(([t, label], i) => {
       if (tp < t) return;
       g.strokeStyle = '#ffd23f'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(t), chestTop); g.lineTo(X(t), chantBot); g.stroke(); g.setLineDash([]);
-      g.fillStyle = '#ffd23f'; g.font = '800 15px system-ui';
+      g.fillStyle = '#ffd23f'; g.font = F(600, 16);
       g.fillText(`✓ ${label}`, 40 + i * 260, H - 40);
     });
     if (k >= 1) {
       g.fillStyle = '#ff3b3b'; g.fillRect(W - 210, H - 70, 170, 48);
-      g.fillStyle = '#fff'; g.font = '900 30px system-ui'; g.textAlign = 'center'; g.fillText('OUT', W - 125, H - 35); g.textAlign = 'left';
+      g.fillStyle = '#fff'; g.font = F(700, 32); g.textAlign = 'center'; g.fillText('OUT', W - 125, H - 35); g.textAlign = 'left';
       onDone?.();
       return;
     }

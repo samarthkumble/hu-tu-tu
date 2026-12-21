@@ -8,7 +8,9 @@ const C = {
   touched: '#ffd23f', hold: '#ff3b3b', text: '#f4f1e8', muted: '#9fb3cc',
   green: '#3ddc84', violet: '#7c4dff',
 };
-export const FONT = "Bahnschrift, 'DIN Alternate', 'Arial Narrow', system-ui, sans-serif";
+export const FONT = "Teko, Bahnschrift, 'Arial Narrow', system-ui, sans-serif";
+// Teko is a tall condensed face: it needs about 1.3x the size of Bahnschrift to read the same.
+const F = (w, px) => `${Math.min(700, w)} ${Math.round(px * 1.3)}px ${FONT}`;
 
 // Court occupies the middle of the arena; metres → pixels.
 export function courtTransform(w, h) {
@@ -66,7 +68,7 @@ function arena(w, h, T) {
   vg.addColorStop(0, 'rgba(255,255,255,.08)'); vg.addColorStop(1, 'rgba(0,0,0,.28)');
   g.fillStyle = vg; g.fillRect(L, Tp, R - L, B - Tp);
   // centre logo
-  g.save(); g.globalAlpha = 0.09; g.fillStyle = '#fff'; g.font = `800 ${Math.round(T.s * 0.9)}px ${FONT}`;
+  g.save(); g.globalAlpha = 0.09; g.fillStyle = '#fff'; g.font = F(800, Math.round(T.s * 0.9));
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(T.X(0), T.Y(5)); g.rotate(-Math.PI / 2);
   g.fillText('HU-TU-TU', 0, 0); g.restore();
   arenaCache = { w, h, c };
@@ -78,7 +80,7 @@ function led(g, w, y, hgt, text, flash, now, reduce) {
   grd.addColorStop(0, '#0a0f1c'); grd.addColorStop(1, '#111a2e');
   g.fillStyle = grd; g.fillRect(0, y, w, hgt);
   g.save(); g.beginPath(); g.rect(0, y, w, hgt); g.clip();
-  g.font = `800 ${Math.round(hgt * 0.56)}px ${FONT}`; g.textBaseline = 'middle';
+  g.font = F(800, Math.round(hgt * 0.56)); g.textBaseline = 'middle';
   if (flash) {
     const on = reduce || Math.floor(now / 160) % 2 === 0;
     g.fillStyle = on ? flash.color : '#ffffff'; g.textAlign = 'center';
@@ -133,11 +135,11 @@ export function drawCourt(g, w, h, raid, fx = {}) {
   vline(COURT.baulk, baulkDone ? C.green : C.line, baulkDone ? 4 : 2, [], baulkDone ? 14 : 0);
   const bonusLive = raid && raid.antis.filter((a) => a.in).length >= 6;
   vline(COURT.bonus, raid?.bonus ? C.touched : bonusLive ? 'rgba(255,210,63,.85)' : 'rgba(244,241,232,.6)', raid?.bonus ? 4 : 2, raid?.bonus ? [] : [8, 6], raid?.bonus ? 16 : bonusLive ? 6 : 0);
-  g.fillStyle = C.muted; g.font = `700 12px ${FONT}`;
+  g.fillStyle = C.muted; g.font = F(700, 12);
   g.fillText('BAULK', T.X(COURT.baulk) + 5, T.Y(1.0));
   g.fillText(bonusLive ? 'BONUS ●' : 'BONUS', T.X(COURT.bonus) + 5, T.Y(1.45));
   g.save(); g.translate(T.X(0) - 8, T.Y(COURT.width / 2)); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('MID LINE', 0, 0); g.restore();
-  g.font = `800 14px ${FONT}`; g.fillStyle = 'rgba(244,241,232,.6)';
+  g.font = F(800, 14); g.fillStyle = 'rgba(244,241,232,.6)';
   g.fillText('YOUR HALF', T.X(-COURT.half) + 12, T.Y(COURT.width) - 10);
   g.textAlign = 'right'; g.fillText('THE ANTIS', T.X(COURT.half) - 12, T.Y(COURT.width) - 10); g.textAlign = 'left';
 
@@ -165,7 +167,7 @@ export function drawCourt(g, w, h, raid, fx = {}) {
       const an = (k / 10) * Math.PI * 2, r0 = 0.45 * T.s + q * 0.6 * T.s, r1 = r0 + 0.3 * T.s;
       g.beginPath(); g.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0); g.lineTo(x + Math.cos(an) * r1, y + Math.sin(an) * r1); g.stroke();
     }
-    g.fillStyle = `rgba(255,210,63,${1 - q})`; g.font = `900 ${Math.round(T.s * 0.5)}px ${FONT}`; g.textAlign = 'center';
+    g.fillStyle = `rgba(255,210,63,${1 - q})`; g.font = F(900, Math.round(T.s * 0.5)); g.textAlign = 'center';
     g.fillText('TOUCH', x, y - T.s * (0.9 + q * 0.6)); g.textAlign = 'left';
   }
   // players, drawn back to front (by feet position) so overlaps look right
@@ -206,11 +208,11 @@ export function drawCourt(g, w, h, raid, fx = {}) {
       g.save(); g.translate(T.X(raid.raider.x), T.Y(raid.raider.y) - T.s * 1.2); g.rotate(-0.18);
       g.scale(1.6 - 0.6 * k, 1.6 - 0.6 * k); g.globalAlpha = k;
       g.fillStyle = C.hold; g.strokeStyle = '#fff'; g.lineWidth = 4;
-      g.font = `900 ${Math.round(T.s * 1.1)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = F(900, Math.round(T.s * 1.1)); g.textAlign = 'center'; g.textBaseline = 'middle';
       g.strokeText('OUT', 0, 0); g.fillText('OUT', 0, 0); g.restore();
     } else if (res.you > 0 && age < 2200) {
       g.save(); g.globalAlpha = Math.max(0, 1 - age / 2200);
-      g.fillStyle = C.green; g.font = `900 ${Math.round(T.s * 1.2)}px ${FONT}`; g.textAlign = 'center';
+      g.fillStyle = C.green; g.font = F(900, Math.round(T.s * 1.2)); g.textAlign = 'center';
       g.fillText(`+${res.you}`, rx, ry - T.s * (1 + age / 900)); g.restore();
       if (!reduce) confetti(g, rx, ry, age, T.s, res.you >= 3 || res.allOut ? 140 : 60);
     }
@@ -258,7 +260,7 @@ export function drawFigure(g, x, y, r, fx, fy, { jersey, trim, label, reach = 0.
   // torso (jersey) with trim and number
   g.fillStyle = jersey; g.strokeStyle = trim; g.lineWidth = Math.max(1.5, r * 0.1);
   g.beginPath(); g.roundRect(x - r * 0.5, shY - r * 0.12, r * 1.0, hipY - shY, r * 0.3); g.fill(); g.stroke();
-  g.fillStyle = trim; g.font = `900 ${Math.max(9, Math.round(r * 0.62))}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = trim; g.font = F(900, Math.max(9, Math.round(r * 0.62))); g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(label, x, (shY + hipY) / 2); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   // front arm, reaching
   g.strokeStyle = '#8a5d43'; g.lineWidth = r * 0.26;
@@ -276,11 +278,11 @@ export function raidClock(raid) {
 
 export function drawEvidence(g, w, h, umpire, now, call) {
   g.clearRect(0, 0, w, h);
-  g.fillStyle = '#0e1626'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#111c45'; g.fillRect(0, 0, w, h);
   const pts = umpire.trace.filter(([t]) => t >= now - 6000);
   const top = 22, bot = h - 34;
-  g.fillStyle = C.muted; g.font = `600 11px ${FONT}`;
-  g.fillText('CHEST (from the camera)', 10, 15);
+  g.fillStyle = C.muted; g.font = '500 12px Hind, system-ui, sans-serif';
+  g.fillText('Chest, from the camera', 10, 16);
   if (pts.length > 2) {
     let lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
     const thr = umpire.inhaleThreshold;
@@ -300,13 +302,13 @@ export function drawEvidence(g, w, h, umpire, now, call) {
   }
   // chant bar
   const r = call?.talkRatio ?? 0;
-  g.fillStyle = C.muted; g.fillText('CHANT', 10, h - 12);
-  g.fillStyle = '#22304a'; g.fillRect(58, h - 22, w - 150, 12);
+  g.fillStyle = C.muted; g.fillText('Chant', 10, h - 12);
+  g.fillStyle = '#2b3b74'; g.fillRect(58, h - 22, w - 150, 12);
   g.fillStyle = call?.chanting ? '#3ddc84' : '#ff9f43'; g.fillRect(58, h - 22, (w - 150) * r, 12);
   // call light
   const st = call?.state || 'ok';
   const label = st === 'review' ? 'REVIEW' : st === 'out' ? 'OUT' : call?.chanting ? 'CANT ON' : 'QUIET';
   g.fillStyle = st === 'review' ? '#f2c14e' : st === 'out' ? C.hold : call?.chanting ? '#3ddc84' : '#ff9f43';
   g.beginPath(); g.arc(w - 74, h - 16, 7, 0, Math.PI * 2); g.fill();
-  g.font = `800 12px ${FONT}`; g.fillText(label, w - 62, h - 12);
+  g.font = F(800, 12); g.fillText(label, w - 62, h - 12);
 }

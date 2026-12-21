@@ -5,7 +5,7 @@ import { breathAmplitude, chantHeard, umpireConfig, recoveryBreathSeen } from '.
 import { newMatch, newRaid, step, matchOver, autopilot } from './game.js';
 import { replayEvidence, playReplay } from './replay.js';
 import { say, setMuted, isMuted, setCaptionHandler } from './commentary.js';
-import { drawCourt, drawEvidence, raidClock } from './render.js';
+import { drawCourt, drawEvidence, raidClock, FONT } from './render.js';
 import { whistle, blip, roar } from './audio.js';
 
 /* global __PRESAGE_KEY__, __DEMO__ */
@@ -96,8 +96,8 @@ function render(html) {
 
 function header(extra = '') {
   return `<header><div class="brand"><b>Hu-Tu-Tu</b><span>kabaddi on one real breath</span></div>
-    ${DEMO ? '<span class="demo">DEMO: synthetic signals, no camera</span>' : ''}
-    <span class="spacer"></span>${extra}<button class="ghost rec" id="rec">${REC.on ? '■ Stop recording' : '● Record demo'}</button><button class="ghost" id="mute">${isMuted() ? 'Commentary off' : 'Commentary on'}</button><span class="cam-badge">● ${DEMO ? 'Demo signals on' : 'Camera on'}</span>
+    ${DEMO ? '<span class="demo">Demo mode: no camera</span>' : ''}
+    <span class="spacer"></span>${extra}<button class="ghost rec" id="rec">${REC.on ? 'Stop recording' : 'Record demo'}</button><button class="ghost" id="mute">${isMuted() ? 'Commentary off' : 'Commentary on'}</button><span class="cam-badge">${DEMO ? 'Demo signals on' : 'Camera on'}</span>
     <button class="ghost" id="stopcam" title="Stops the camera now">Stop camera</button></header>
     <div class="err" id="err" hidden></div>`;
 }
@@ -107,7 +107,7 @@ function demoPad() {
   if (!DEMO || document.getElementById('demopad')) return;
   const pad = document.createElement('div');
   pad.id = 'demopad'; pad.className = 'demopad';
-  pad.innerHTML = '<span>DEMO SIGNALS</span><button id="dp-c">Hold to chant (C)</button><button id="dp-b">Breathe in (B)</button><button id="dp-v">Hold: bad signal (V)</button>';
+  pad.innerHTML = '<span>Demo signals</span><button id="dp-c">Hold to chant (C)</button><button id="dp-b">Breathe in (B)</button><button id="dp-v">Hold: bad signal (V)</button>';
   document.body.appendChild(pad);
   const hold = (id, key) => {
     const el = $(id);
@@ -141,14 +141,14 @@ async function recordToggle() {
     a.click();
     REC.on = false; clearInterval(REC.timer);
     document.body.classList.remove('recording', 'hideface');
-    const b = $('rec'); if (b) b.textContent = '● Record demo';
+    const b = $('rec'); if (b) b.textContent = 'Record demo';
     caption('Recording saved to your Downloads folder.');
   };
   stream.getVideoTracks()[0].addEventListener('ended', () => REC.on && REC.rec.stop());
   REC.rec.start(1000);
   REC.on = true; REC.t0 = Date.now();
   document.body.classList.add('recording'); if (hide) document.body.classList.add('hideface');
-  const tick = () => { const b = $('rec'); if (b) b.textContent = `■ Stop recording ${Math.floor((Date.now() - REC.t0) / 60000)}:${String(Math.floor((Date.now() - REC.t0) / 1000) % 60).padStart(2, '0')}`; };
+  const tick = () => { const b = $('rec'); if (b) b.textContent = `Stop recording ${Math.floor((Date.now() - REC.t0) / 60000)}:${String(Math.floor((Date.now() - REC.t0) / 1000) % 60).padStart(2, '0')}`; };
   tick(); REC.timer = setInterval(tick, 500);
 }
 
@@ -166,24 +166,24 @@ function home() {
   <main class="home">
     <canvas id="attract" width="1120" height="820" aria-hidden="true"></canvas>
     <section class="hero">
-      <p class="kicker">Class 4, "Hu Tu Tu, Hu Tu Tu"</p>
+      <p class="chant" lang="hi" aria-hidden="true">कबड्डी कबड्डी कबड्डी कबड्डी कब</p>
+      <p class="chant-gloss">The cant: <i>kabaddi-kabaddi-kabaddi</i>, chanted on one breath.</p>
       <h1>Did she take a breath?</h1>
-      <p class="lede">In kabaddi you may raid for exactly one breath, and you prove it by chanting
-      <i>kabaddi-kabaddi-kabaddi</i> without a break. Stop the chant or breathe in, and you're out.
-      Every playground argument about kabaddi is about that breath.</p>
-      <p class="lede">Here, your laptop's webcam is the umpire. It reads your chant from your face and watches your chest rise.
+      <p class="lede">A kabaddi raid lasts one breath, and you prove it by chanting without a break.
+      Your webcam is the umpire: it reads the chant from your face and watches your chest rise.
       There is no stamina bar. <b>You are the stamina bar.</b></p>
-      <div class="controls" role="radiogroup" aria-label="Controls">
-        <label class="opt"><input type="radio" name="ctl" value="keys" ${S.controls === 'keys' ? 'checked' : ''}><span><b>Arrow keys</b><small>You steer the raider. Your breath is the clock.</small></span></label>
-        <label class="opt"><input type="radio" name="ctl" value="switch" ${S.controls === 'switch' ? 'checked' : ''}><span><b>One switch, hands-free</b><small>The raider runs itself. Play with your breath and one button (any key, a click, or an accessibility switch) to turn for home.</small></span></label>
+      <nav class="menu" aria-label="Play">
+        <button class="primary" id="solo"><span class="t">Play a match</span><small>7 raids against the antis</small></button>
+        <button id="hot"><span class="t">Pass the laptop</span><small>2 players, one camera</small></button>
+        <button id="test"><span class="t">Umpire test</span><small>12 short trials</small></button>
+        <button id="how"><span class="t">How the umpire decides</span><small>The rules, in a minute</small></button>
+      </nav>
+      <p class="ctl-label" id="ctl-label">Controls</p>
+      <div class="controls" role="radiogroup" aria-labelledby="ctl-label">
+        <label class="opt"><input type="radio" name="ctl" value="keys" ${S.controls === 'keys' ? 'checked' : ''}><b>Arrow keys</b><small>You steer the raider. Your breath is the clock.</small></label>
+        <label class="opt"><input type="radio" name="ctl" value="switch" ${S.controls === 'switch' ? 'checked' : ''}><b>One switch, hands-free</b><small>The raider runs itself. Turn for home with any key, a click or an accessibility switch.</small></label>
       </div>
-      <div class="row">
-        <button class="primary" id="solo">Play a match (7 raids)</button>
-        <button id="hot">Pass the laptop (2 players)</button>
-        <button class="ghost" id="test">Umpire test</button>
-        <button class="ghost" id="how">How the umpire decides</button>
-      </div>
-      ${best ? `<p class="muted">Your longest cant on this laptop: <b>${sec(best)} s</b></p>` : ''}
+      ${best ? `<p class="best">Your longest cant on this laptop: <b>${sec(best)} s</b></p>` : ''}
     </section>
   </main>`);
   wireHeader();
@@ -373,7 +373,7 @@ async function runToss() {
   };
   const tick = (ok) => (ok ? '<b class="ok">✓</b>' : '<b class="no">✗</b>');
   render(`${header()}<main class="page narrow"><h1>${cfg.mode === 'both' ? 'Umpire ready' : 'Umpire check'}</h1>
-    ${cantMs ? `<div class="onebreath"><small>ONE-BREATH CHALLENGE</small><b>${sec(cantMs)} s</b><span>of <i>kabaddi-kabaddi</i> on one breath${endReason === 'cap' ? ' (and you could have gone on)' : ''}</span></div>` : ''}
+    ${cantMs ? `<div class="onebreath"><small>One-breath challenge</small><b>${sec(cantMs)}<em>s</em></b><span>of <i>kabaddi-kabaddi</i> on one breath${endReason === 'cap' ? ' (and you could have gone on)' : ''}</span></div>` : ''}
     <ul class="checklist">
       <li>${tick(chant.ok)} The umpire ${chant.ok ? 'heard' : 'didn’t clearly hear'} your chant (${Math.round(chant.ratio * 100)}% of the time)</li>
       <li>${tick(breath.ok)} It ${breath.ok ? `learned your normal breath (${breath.breaths} breaths)` : 'couldn’t see your normal breathing clearly'}</li>
@@ -400,10 +400,10 @@ function newUmpire(now) {
 
 function scoreboard() {
   if (S.mode === 'hotseat') {
-    return S.players.map((p, i) => `<div class="team ${i === S.turn ? 'active' : ''}"><span>${h(p.name)}</span><b>${p.match.you}</b><small>antis ${p.match.antis}</small></div>`).join('');
+    return `<div class="bug">${S.players.map((p, i) => `<span class="nm ${i === S.turn ? 'on' : ''}">${h(p.name)}</span><b>${p.match.you}</b>`).join('<span class="gap"></span>')}</div>`;
   }
   const m = P().match;
-  return `<div class="team active"><span>You</span><b>${m.you}</b></div><div class="team"><span>Antis</span><b>${m.antis}</b></div>`;
+  return `<div class="bug"><span class="nm on">You</span><b>${m.you}</b><b class="them">${m.antis}</b><span class="nm">Antis</span></div>`;
 }
 
 function raidScreen() {
@@ -425,22 +425,22 @@ function raidScreen() {
       <div class="overlay" id="overlay" hidden></div>
     </div>
     <aside>
-      <div class="camwrap small"><video class="cam" autoplay muted playsinline></video><div class="hint" id="hint">${h(HINTS[S.validation.code] || '')}</div></div>
+      <div class="camwrap"><video class="cam" autoplay muted playsinline></video><div class="hint" id="hint">${h(HINTS[S.validation.code] || '')}</div></div>
       <div class="stats">
-        <div><small>RAID</small><b id="raidno">${p.match.raidNo + 1}/${p.match.raidsTotal}</b></div>
-        <div><small>CLOCK</small><b id="clock">30.0</b></div>
-        <div><small>CANT</small><b id="cant">0.0</b></div>
-        <div><small>REVIEWS</small><b id="revs">${p.match.reviewsLeft}</b></div>
+        <div><small>Raid</small><b id="raidno">${p.match.raidNo + 1}/${p.match.raidsTotal}</b></div>
+        <div><small>Clock</small><b id="clock">30.0</b></div>
+        <div><small>Cant</small><b id="cant">0.0</b></div>
+        <div><small>Reviews</small><b id="revs">${p.match.reviewsLeft}</b></div>
       </div>
       <canvas id="evidence" width="360" height="150"></canvas>
-      <p class="small muted">${p.cfg.mode === 'both' ? 'Umpire: chant + chest' : p.cfg.mode === 'chant-only' ? 'Umpire: chant only (chest witness off)' : 'Umpire: chest only (chant witness off)'}</p>
-      <p class="small muted keys">${S.controls === 'switch'
+      <p class="umpire-mode">${p.cfg.mode === 'both' ? 'Umpire is watching your chant and your chest' : p.cfg.mode === 'chant-only' ? 'Umpire: chant only (chest witness off)' : 'Umpire: chest only (chant witness off)'}</p>
+      <p class="keys">${S.controls === 'switch'
         ? 'Hands-free: start chanting and the raider goes in by itself. Press your switch (any key or a click) to turn for home. Keep your body still.'
         : 'Start chanting, then press <kbd>→</kbd> to cross the midline. Steer with <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Keep your body still.'}</p>
     </aside>
   </main>`);
   wireHeader();
-  if (S.raid.doOrDie) { banner('DO-OR-DIE RAID: score or you’re out', 'warn'); say('doOrDie', { force: true }); }
+  if (S.raid.doOrDie) { banner('Do-or-die raid: score or you’re out', 'warn'); say('doOrDie', { force: true }); }
   else banner('Start chanting, then cross the midline', 'info');
   S.last = performance.now();
   requestAnimationFrame(loop);
@@ -482,7 +482,7 @@ function loop(ts) {
     if (raid.phase === 'raiding') {
       if (call.state === 'review') {
         S.reviewSince ??= now;
-        banner('THIRD UMPIRE: checking the camera. Raid paused, nobody is out.', 'review'); once('review');
+        banner('Third umpire: checking the camera. Raid paused, nobody is out.', 'review'); once('review');
         if (now - S.reviewSince > 4000) return noRaid();
       } else if (S.reviewSince != null) { S.reviewSince = null; banner(''); }
     }
@@ -514,12 +514,12 @@ function draw(now) {
 function noRaid() {
   banner('');
   overlay(`<h2>No raid</h2><p>The camera couldn't see you for 4 seconds, so the umpire won't guess. This raid is replayed. Nobody is out.</p>
-  <p class="small muted">${h(HINTS[S.validation.code] || '')}</p><button class="primary" id="next">Replay raid (Space)</button>`);
+  <p class="small muted">${h(HINTS[S.validation.code] || '')}</p><button class="primary" id="next">Replay raid (Space)</button>`, 'tv');
   S.raid.phase = 'done';
   $('next').onclick = () => raidScreen();
 }
 
-function overlay(html) { const o = $('overlay'); o.innerHTML = html; o.hidden = false; }
+function overlay(html, kind = '') { const o = $('overlay'); o.innerHTML = `<div class="sheet ${kind}">${html}</div>`; o.hidden = false; }
 
 function endRaid(now) {
   const p = P(), raid = S.raid, r = raid.result;
@@ -562,11 +562,11 @@ function raidCard(p, r, title, why, flags, reviews, cantMs) {
   const next = S.mode === 'hotseat' ? nextTurnLabel() : over ? 'See the scorecard' : 'Next raid';
   const rev = r.how === 'cant-lost' ? replayEvidence(S.umpire) : null;
   overlay(`${rev ? '<canvas id="replay" width="760" height="300"></canvas>' : ''}<h2>${h(title)}</h2>${why ? `<p>${why}</p>` : ''}
-    <div class="facts"><span>Cant <b>${sec(cantMs)} s</b></span><span>Touched <b>${r.touched}</b></span>${r.bonus ? '<span><b>Bonus</b></span>' : ''}${r.allOut ? '<span><b>ALL OUT +2</b></span>' : ''}</div>
+    <div class="facts"><span><b>${sec(cantMs)} s</b>Cant</span><span><b>${r.touched}</b>Touched</span>${r.bonus ? '<span><b>+1</b>Bonus</span>' : ''}${r.allOut ? '<span><b>+2</b>All out</span>' : ''}</div>
     <p class="small muted">${flags ? `${flags} chest rise${flags > 1 ? 's' : ''} while you kept chanting: no call (yellow marks). ` : ''}${reviews ? `${reviews} third-umpire review${reviews > 1 ? 's' : ''}: raid paused, never out.` : ''}</p>
     ${rev && p.match.reviewsLeft > 0 ? `<div class="challenge" id="chal"><span>Think the umpire got it wrong? Like a PKL video review: watch the replay and judge it yourself. <b>${p.match.reviewsLeft} review${p.match.reviewsLeft > 1 ? 's' : ''} left.</b></span>
       <button id="ch-right">Umpire was right</button><button id="ch-wrong">I didn’t breathe: overturn</button></div>` : ''}
-    <button class="primary" id="next">${next} (Space)</button>`);
+    <button class="primary" id="next">${next} (Space)</button>`, r.how === 'home' ? (r.you ? 'safe' : '') : 'out');
   $('next').onclick = advance;
   $('board').innerHTML = scoreboard();
   if (rev) {
@@ -630,27 +630,35 @@ async function scorecard() {
     <div class="row center"><button id="save">Save scorecard image</button><button class="primary" id="again">Play again</button><button class="ghost" id="home">Home</button></div>
     <p class="small muted">The camera is off. The scorecard has scores and cant times only.</p>
     ${(() => { const R = umpireRecord(); const m = S.players.flatMap((p) => p.match.calls);
-      return `<p class="record">Umpire’s record this match: <b>${m.length}</b> out${m.length === 1 ? '' : 's'} called · <b>${m.filter((c) => c.challenged).length}</b> challenged · <b>${m.filter((c) => c.overturned).length}</b> overturned.<br>
+      return `<p class="record">Umpire’s record this match: <b>${m.length}</b> out${m.length === 1 ? '' : 's'} called, <b>${m.filter((c) => c.challenged).length}</b> challenged, <b>${m.filter((c) => c.overturned).length}</b> overturned.<br>
       <span class="small muted">On this laptop so far: ${R.outs} outs, ${R.challenged} challenged, ${R.overturned} overturned.</span></p>`; })()}</main>`);
   wireHeader();
   const c = $('card'), g = c.getContext('2d');
   const CH = c.height;
-  g.fillStyle = '#0b1220'; g.fillRect(0, 0, 900, CH);
-  g.fillStyle = '#1b5fae'; g.fillRect(0, 0, 900, 90);
-  g.fillStyle = '#f4f1e8'; g.font = '800 40px system-ui'; g.fillText('HU-TU-TU', 32, 58);
-  g.font = '600 18px system-ui'; g.fillText('kabaddi on one real breath · webcam umpire', 280, 56);
+  const D = (w, px) => `${w} ${px}px ${FONT}`;
+  g.fillStyle = '#0a1130'; g.fillRect(0, 0, 900, CH);
+  g.fillStyle = '#1f55c8'; g.beginPath(); g.moveTo(0, 0); g.lineTo(560, 0); g.lineTo(530, 96); g.lineTo(0, 96); g.fill();
+  g.fillStyle = '#ffb627'; g.fillRect(0, 96, 900, 5);
+  g.fillStyle = '#f4f1e6'; g.font = D(600, 64); g.fillText('Hu-Tu-Tu', 32, 74);
+  g.font = '500 18px Hind, system-ui'; g.fillStyle = '#d4defa'; g.fillText('Full time', 250, 46); g.fillText('kabaddi on one real breath', 250, 70);
+  g.textAlign = 'right'; g.fillStyle = '#a9b6da'; g.fillText(new Date().toLocaleDateString(), 868, 60); g.textAlign = 'left';
   rows.forEach((r, i) => {
     const y = 150 + i * 160;
-    g.fillStyle = '#f4f1e8'; g.font = '800 30px system-ui'; g.fillText(r.name, 32, y);
-    g.font = '700 56px system-ui'; g.fillStyle = '#ff7a1a'; g.fillText(`${r.you}`, 32, y + 66);
-    g.fillStyle = '#9fb3cc'; g.font = '600 18px system-ui'; g.fillText(`points  ·  antis ${r.antis}  ·  longest cant ${sec(r.best)} s`, 110, y + 60);
+    g.fillStyle = '#f4f1e6'; g.font = D(500, 40); g.fillText(r.name, 32, y + 6);
+    g.font = D(600, 96); g.fillStyle = '#ffb627'; g.fillText(`${r.you}`, 32, y + 100);
+    const w = g.measureText(`${r.you}`).width;
+    g.fillStyle = '#a9b6da'; g.font = '500 17px Hind, system-ui';
+    g.fillText(`points, antis ${r.antis}`, 48 + w, y + 70); g.fillText(`longest cant ${sec(r.best)} s`, 48 + w, y + 94);
     r.raids.forEach((x, k) => {
-      g.fillStyle = x.how === 'home' && x.you ? '#3ddc84' : x.how === 'home' ? '#56657a' : x.how === 'overturned' ? '#8b5cf6' : '#ff3b3b';
-      g.fillRect(560 + k * 44, y + 20, 36, 36);
-      g.fillStyle = '#0b1220'; g.font = '800 16px system-ui'; g.fillText(x.you ? `+${x.you}` : x.how === 'home' ? '0' : x.how === 'overturned' ? 'R' : 'X', 568 + k * 44, y + 44);
+      const bx = 440 + k * 62, by = y + 34;
+      g.fillStyle = x.how === 'home' && x.you ? '#2ed47a' : x.how === 'home' ? '#2b3b74' : x.how === 'overturned' ? '#9b7bff' : '#ff4436';
+      g.beginPath(); g.moveTo(bx + 8, by); g.lineTo(bx + 58, by); g.lineTo(bx + 50, by + 52); g.lineTo(bx, by + 52); g.fill();
+      g.fillStyle = x.how === 'home' && !x.you ? '#f4f1e6' : '#0a1130'; g.font = D(600, 28); g.textAlign = 'center';
+      g.fillText(x.you ? `+${x.you}` : x.how === 'home' ? '0' : x.how === 'overturned' ? 'Safe' : 'Out', bx + 29, by + 37); g.textAlign = 'left';
+      g.fillStyle = '#a9b6da'; g.font = '500 13px Hind, system-ui'; g.fillText(`R${k + 1}`, bx + 16, by - 8);
     });
+    if (i < rows.length - 1) { g.fillStyle = '#2b3b74'; g.fillRect(32, y + 124, 836, 1); }
   });
-  g.fillStyle = '#56657a'; g.font = '500 14px system-ui'; g.fillText(new Date().toLocaleDateString(), 32, CH - 20);
   $('save').onclick = () => { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'hu-tu-tu-scorecard.png'; a.click(); };
   $('again').onclick = () => { S.players.forEach((p) => { p.match = freshMatch(); p.bestCantMs = 0; }); S.turn = 0; cameraOn().then(() => (P().cfg ? raidScreen() : toss())); };
   $('home').onclick = home;
@@ -760,4 +768,8 @@ window.addEventListener('pointerdown', (e) => {
 window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; S.keys[k] = false; });
 window.addEventListener('beforeunload', () => { S.sensor?.stop(); });
 
-home();
+// Wait (briefly) for the bundled fonts, so canvas text uses them from the first frame.
+Promise.race([
+  Promise.all(['500 20px Teko', '600 20px Teko', '600 20px Teko', '400 16px Hind', '600 16px Hind'].map((f) => document.fonts?.load(f, 'Hu कबड्डी'))),
+  new Promise((r) => setTimeout(r, 1200)),
+]).catch(() => {}).finally(home);

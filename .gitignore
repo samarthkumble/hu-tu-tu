@@ -5,3 +5,5 @@ site/
 *.log
 exports/
 SETUP-AND-PUSH.bat
+START-GAME.bat
+*-log.txt
