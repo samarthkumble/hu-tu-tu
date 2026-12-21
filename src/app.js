@@ -38,6 +38,9 @@ const S = {
   controls: store.get('controls', 'keys'), // keys | switch
   switchPressed: false,
   said: {},
+  // Start the camera at 640x480: on slower laptops the SDK's 1280x720 default
+  // ends the session for low frame rate after a minute or two (seen in real logs).
+  lite: !DEMO,
 };
 setMuted(store.get('muted', false));
 let capTimer = null;
@@ -186,8 +189,8 @@ function home() {
   <main class="home">
     <canvas id="attract" width="1120" height="820" aria-hidden="true"></canvas>
     <section class="hero">
-      <p class="chant" lang="hi" aria-hidden="true">कबड्डी कबड्डी कबड्डी कबड्डी कब</p>
-      <p class="chant-gloss">The cant: <i>kabaddi-kabaddi-kabaddi</i>, chanted on one breath.</p>
+      <p class="chant" aria-hidden="true">kabaddi kabaddi kabaddi kabaddi kab</p>
+      <p class="chant-gloss">The cant: one word, chanted out loud on one breath.</p>
       <h1>Did she take a breath?</h1>
       <p class="lede">A kabaddi raid lasts one breath, and you prove it by chanting without a break.
       Your webcam is the umpire: it reads the chant from your face and watches your chest rise.
@@ -234,7 +237,7 @@ function attract() {
       if (m.raidNo >= 5) m = newMatch();
       raid = newRaid(m); raid.raider.y = 2 + Math.random() * 6; doneAt = null;
     }
-    drawCourt(g, c.width, c.height, raid, { now: performance.now(), chanting: raid.phase !== 'done', doneAt, reduceMotion: reduce });
+    if (ts - (c._drawn || 0) >= 32) { c._drawn = ts; drawCourt(g, c.width, c.height, raid, { now: performance.now(), chanting: raid.phase !== 'done', doneAt, reduceMotion: reduce }); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -520,6 +523,8 @@ function ledFlash(text, color = '#ffd23f', ms = 1400) { S.led = { text, color, u
 
 function draw(now) {
   const c = $('court'); if (!c) return;
+  // 30 fps is plenty for the court and leaves the CPU to SmartSpectra.
+  const t = performance.now(); if (t - (S.drawnAt || 0) < 32) return; S.drawnAt = t;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const pnow = performance.now();
   drawCourt(c.getContext('2d'), c.width, c.height, S.raid, {
@@ -793,6 +798,6 @@ window.addEventListener('beforeunload', () => { S.sensor?.stop(); });
 
 // Wait (briefly) for the bundled fonts, so canvas text uses them from the first frame.
 Promise.race([
-  Promise.all(['500 20px Teko', '600 20px Teko', '600 20px Teko', '400 16px Hind', '600 16px Hind'].map((f) => document.fonts?.load(f, 'Hu कबड्डी'))),
+  Promise.all(['500 20px Teko', '600 20px Teko', '600 20px Teko', '400 16px Hind', '600 16px Hind'].map((f) => document.fonts?.load(f, 'Hu-Tu-Tu kabaddi'))),
   new Promise((r) => setTimeout(r, 1200)),
 ]).catch(() => {}).finally(home);

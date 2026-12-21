@@ -1,12 +1,9 @@
 /* Hu-Tu-Tu: a kabaddi broadcast package, played on a laptop.
-   Type: Teko (display, scores, the chant in Devanagari) + Hind (body),
+   Type: Teko (display, scores, the chant) + Hind (body),
    both by the Indian Type Foundry, bundled locally under SIL OFL. */
 @font-face { font-family: Teko; src: url(fonts/teko-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2190-2193, U+00D7; }
 @font-face { font-family: Teko; src: url(fonts/teko-latin-600-normal.woff2) format('woff2'); font-weight: 600 800; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2190-2193, U+00D7; }
 @font-face { font-family: Teko; src: url(fonts/teko-latin-700-normal.woff2) format('woff2'); font-weight: 801 900; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2190-2193, U+00D7; }
-@font-face { font-family: Teko; src: url(fonts/teko-devanagari-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
-@font-face { font-family: Teko; src: url(fonts/teko-devanagari-600-normal.woff2) format('woff2'); font-weight: 600 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
-@font-face { font-family: Teko; src: url(fonts/teko-devanagari-700-normal.woff2) format('woff2'); font-weight: 801 900; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
 @font-face { font-family: Hind; src: url(fonts/hind-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: Hind; src: url(fonts/hind-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: Hind; src: url(fonts/hind-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
