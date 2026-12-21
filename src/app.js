@@ -57,14 +57,23 @@ function ensureSensor() {
     on: {
       stream: (st) => { S.stream = st; for (const v of document.querySelectorAll('video.cam')) v.srcObject = st; },
       validation: (t, code) => {
-        if (code === 0) { if (S.validation.okSince == null) S.validation.okSince = t; } else S.validation.okSince = null;
+        // 11 = "frame rate low" is a warning, not a verdict: the trace stays usable,
+        // so it must not block framing (it can last a whole session on some laptops).
+        if (code === 0 || code === 11) { if (S.validation.okSince == null) S.validation.okSince = t; } else S.validation.okSince = null;
         if (S.validation.code !== code) { S.validation.code = code; const el = $('hint'); if (el) el.textContent = HINTS[code] || `Camera status ${code}`; }
         S.cal?.validation.push([t, code]);
         S.umpire?.feedValidation(t, code);
       },
       trace: (t, v) => { S.cal?.trace.push([t, v]); S.umpire?.feedTrace(t, v); },
       talking: (t, d) => { S.cal?.talking.push([t, d ? 1 : 0]); S.umpire?.feedTalking(t, d); },
-      error: (e) => showError(e.hint || `${e.message} (code ${e.code})`),
+      error: (e) => {
+        if (e.code === 14 || e.retryable === false) {
+          // The SDK session has ended. Stop sending frames and offer a fresh start.
+          S.lite = true; S.ended = true;
+          S.sensor?.stop();
+          showError(e.hint || `${e.message} (code ${e.code})`, 'Restart camera', restartCamera);
+        } else showError(e.hint || `${e.message} (code ${e.code})`);
+      },
       stopped: () => { S.stream = null; },
     },
   });
@@ -74,7 +83,7 @@ function ensureSensor() {
 async function cameraOn() {
   const s = ensureSensor();
   if (!s.running) {
-    try { await s.start(); } catch (e) { showError(`Could not start the camera: ${e.message || e}`); throw e; }
+    try { await s.start({ lite: !!S.lite }); } catch (e) { showError(`Could not start the camera: ${e.message || e}`); throw e; }
   }
   document.body.classList.add('camera-on');
 }
@@ -82,9 +91,20 @@ async function cameraOff() {
   if (S.sensor?.running) await S.sensor.stop();
   document.body.classList.remove('camera-on');
 }
-function showError(msg) {
+function showError(msg, action, onAction) {
   const el = $('err'); if (!el) return;
   el.textContent = msg; el.hidden = false;
+  if (action) {
+    const b = document.createElement('button'); b.textContent = action;
+    b.onclick = () => { el.hidden = true; onAction(); };
+    el.append(' ', b);
+  }
+}
+async function restartCamera() {
+  S.ended = false; $('err').hidden = true;
+  await cameraOff();
+  S.validation = { code: null, okSince: null };
+  try { await cameraOn(); } catch { /* shown already */ }
 }
 
 /* ---------------- screens ---------------- */
@@ -408,6 +428,9 @@ function scoreboard() {
 
 function raidScreen() {
   S.screen = 'raid';
+  // The SDK ended the last session (camera too slow). Pressing "Next raid" is the
+  // player's own action, so it is the fresh start the SDK docs ask for.
+  if (S.ended) restartCamera();
   const p = P();
   S.raid = newRaid(p.match);
   S.umpire = newUmpire(Date.now());

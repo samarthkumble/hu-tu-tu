@@ -64,6 +64,7 @@ body.camera-on .cam-badge { display: inline-flex; }
 body.camera-on #stopcam { display: inline-block; }
 .err { background: #3b1223; border-bottom: 2px solid var(--out); padding: 12px 20px; font-weight: 500; }
 .err[hidden] { display: none; }
+.err button { margin-left: 12px; background: var(--marigold); color: var(--night); border: 0; }
 
 /* score bug, like the one in the corner of a PKL broadcast */
 .board { display: flex; align-items: stretch; height: 40px; margin-right: 8px; }
